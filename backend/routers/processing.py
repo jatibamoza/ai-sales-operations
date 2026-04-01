@@ -1,8 +1,9 @@
-"""AI processing API endpoints. Pipeline implementation added in Phase 3."""
+"""AI processing API endpoints."""
 
 from fastapi import APIRouter, HTTPException
 
 from services.data_store import data_store
+from services.processing import process_all_leads, process_single_lead
 
 router = APIRouter(prefix="/api/process", tags=["AI Processing"])
 
@@ -12,14 +13,20 @@ async def process_lead(lead_id: str):
     lead = data_store.get_lead(lead_id)
     if not lead:
         raise HTTPException(status_code=404, detail=f"Lead {lead_id} not found")
-    # AI processing pipeline will be implemented in Phase 3
-    return {"message": f"Processing for lead {lead_id} not yet implemented", "lead_id": lead_id}
+
+    result = await process_single_lead(lead_id)
+    return result.model_dump()
 
 
 @router.post("/all")
 async def process_all():
-    leads = data_store.get_leads()
-    return {"message": "Batch processing not yet implemented", "total_leads": len(leads)}
+    results = await process_all_leads()
+    return {
+        "total": len(results),
+        "completed": sum(1 for r in results if r.status == "completed"),
+        "errors": sum(1 for r in results if r.status == "error"),
+        "results": [r.model_dump() for r in results],
+    }
 
 
 @router.get("/status")
