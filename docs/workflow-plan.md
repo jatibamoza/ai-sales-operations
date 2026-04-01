@@ -69,14 +69,14 @@
 **HUs:** HU-006
 **Dependencies:** Phase 2 + Phase 3 complete (needs API data)
 **Deliverables:**
-- [ ] Lead overview table/cards with filters and sorting
-- [ ] Lead detail view with AI intelligence, matched listings, and routing
-- [ ] Listings view with match scores
-- [ ] Agent workload distribution view
-- [ ] Sync history log with status indicators
-- [ ] Trigger processing (individual + batch) from UI
-- [ ] Visual indicators for priority (Hot/Warm/Cold) and flags (spam, duplicate, returning)
-- [ ] Responsive, clean, professional design
+- [x] Lead overview table/cards with filters and sorting
+- [x] Lead detail view with AI intelligence, matched listings, and routing
+- [x] Listings view with match scores
+- [x] Agent workload distribution view
+- [x] Sync history log with status indicators
+- [x] Trigger processing (individual + batch) from UI
+- [x] Visual indicators for priority (Hot/Warm/Cold) and flags (spam, duplicate, returning)
+- [x] Responsive, clean, professional design
 
 **Exit Criteria:** Dashboard displays all processed data; user can trigger processing and see real-time results
 
