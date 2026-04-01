@@ -9,6 +9,7 @@ An intelligent system that sits on top of Salesforce data to match commercial pr
 - **Agent Routing** — Assigns leads to the best salesperson based on speciality, workload, and existing relationships
 - **Mock Salesforce REST API** — Mimics real Salesforce REST patterns (`/services/data/v59.0/sobjects/`) for reads, writes, and SOQL queries
 - **Web Dashboard** — Interactive React UI to visualise leads, matches, agent workload, and sync history
+- **80-Test QA Suite** — Comprehensive pytest suite covering API endpoints, data integrity, and all edge cases
 
 ## Tech Stack
 
@@ -18,6 +19,7 @@ An intelligent system that sits on top of Salesforce data to match commercial pr
 | Frontend | React (Vite + TypeScript + Tailwind CSS) |
 | AI | Claude API (Anthropic SDK) |
 | Data | JSON files (mock Salesforce data) |
+| Testing | pytest + pytest-asyncio |
 
 ## Quick Start
 
@@ -59,6 +61,23 @@ Frontend runs at http://localhost:5173.
 4. Click **"Process All"** to run AI analysis on all 15 leads
 5. Explore lead details, matched listings, agent assignments, and sync history
 
+## Testing
+
+```bash
+cd backend
+python -m pytest tests/ -v
+```
+
+**80 tests** across 5 test files, all passing:
+
+| Test File | Tests | Coverage |
+|-----------|-------|----------|
+| `test_salesforce_api.py` | 22 | SF REST endpoints, response formats, SOQL queries |
+| `test_data_store.py` | 20 | Data loading, CRUD, queries, referential integrity |
+| `test_edge_cases.py` | 24 | Spam detection, duplicates, returning prospects, pet conflicts, virtual-only listings |
+| `test_processing.py` | 9 | Processing endpoints, Pydantic model validation |
+| `test_sync.py` | 5 | Sync logging, field change tracking, lead filtering |
+
 ## API Reference
 
 ### Mock Salesforce REST API
@@ -68,9 +87,12 @@ GET    /services/data/v59.0/sobjects/Lead/
 GET    /services/data/v59.0/sobjects/Lead/{id}
 PATCH  /services/data/v59.0/sobjects/Lead/{id}
 GET    /services/data/v59.0/sobjects/Account/
+GET    /services/data/v59.0/sobjects/Account/{id}
 GET    /services/data/v59.0/sobjects/Opportunity/
+GET    /services/data/v59.0/sobjects/Opportunity/{id}
 PATCH  /services/data/v59.0/sobjects/Opportunity/{id}
 GET    /services/data/v59.0/sobjects/User/
+GET    /services/data/v59.0/sobjects/User/{id}
 POST   /services/data/v59.0/sobjects/Task/
 GET    /services/data/v59.0/sobjects/Task/
 GET    /services/data/v59.0/query/?q=SELECT...
@@ -81,15 +103,18 @@ GET    /services/data/v59.0/query/?q=SELECT...
 ```
 POST   /api/process/lead/{lead_id}    # Process a single lead
 POST   /api/process/all               # Process all leads
-GET    /api/process/status             # Processing status
+GET    /api/process/status             # Processing status per lead
 GET    /api/process/results/{lead_id}  # AI results for a lead
 ```
 
-### Sync History
+### Other Endpoints
 
 ```
-GET    /api/sync-history               # All sync operations
-GET    /api/sync-history/{lead_id}     # Operations for a specific lead
+GET    /api/listings/                  # All office listings
+GET    /api/listings/{id}              # Single listing
+GET    /api/sync-history/              # All sync operations
+GET    /api/sync-history/{lead_id}     # Sync ops for a specific lead
+GET    /health                         # Health check + AI key status
 ```
 
 ## Architecture
@@ -97,19 +122,29 @@ GET    /api/sync-history/{lead_id}     # Operations for a specific lead
 Three-tier architecture: React frontend → FastAPI backend → Claude AI.
 
 ```
-Frontend (React + Vite + TypeScript)
+Frontend (React + Vite + TypeScript + Tailwind)
     │
-    ▼  REST API
+    ▼  REST API (via Vite proxy)
 Backend (FastAPI)
-    ├── Mock Salesforce REST API (data layer)
-    ├── AI Processing Engine (Claude SDK)
-    │     ├── Intelligence Service
-    │     ├── Matching Service
-    │     └── Routing Service
-    └── Sync Service (write-back + history)
+    ├── Mock Salesforce REST API (in-memory data store)
+    ├── AI Processing Pipeline (Claude SDK)
+    │     ├── Intelligence Service (priority, flags, cross-references)
+    │     ├── Matching Service (lead-to-listing scoring)
+    │     └── Routing Service (agent assignment)
+    └── Sync Service (write-back + history logging)
 ```
 
 See [docs/architecture.md](docs/architecture.md) for the full system design.
+
+## Key Design Decisions
+
+- **Single FastAPI server** serves both the mock Salesforce API and the application API, keeping deployment simple
+- **In-memory data store** loaded from JSON files — singleton pattern with CRUD operations and sync logging
+- **Pipeline processing order** (Intelligence → Matching → Routing → Sync) ensures each stage can use results from previous stages
+- **Structured JSON output** from Claude API ensures consistent, parseable AI responses via detailed system prompts
+- **Salesforce REST pattern fidelity** — response formats (201/204 status codes, `{totalSize, done, records}` wrappers) mean the mock API could be swapped for a real Salesforce connected app
+- **GitHub Flow** branching strategy — all code merged via PRs, clean commit history across 7 phases
+- **Edge case awareness baked into prompts** — AI prompts explicitly reference data nuances (spam patterns, duplicates, inactive agents, pet conflicts, misleading location names)
 
 ## Data
 
@@ -119,31 +154,24 @@ See [docs/architecture.md](docs/architecture.md) for the full system design.
 - **2 opportunities** — Historical deal context (one lost, one in progress)
 - **5 users** — Sales team with different specialities (one inactive)
 
-## Key Design Decisions
-
-- **Single FastAPI server** serves both the mock Salesforce API and the application API, keeping deployment simple
-- **In-memory data store** loaded from JSON files — swappable for a real database
-- **Pipeline processing order** (Intelligence → Matching → Routing → Sync) ensures each stage can use results from previous stages
-- **Structured JSON output** from Claude API ensures consistent, parseable AI responses
-- **Salesforce REST pattern fidelity** means the mock API could be swapped for a real Salesforce connected app with minimal changes
-
 ## Project Structure
 
 ```
 ├── backend/
-│   ├── main.py              # FastAPI entry point
+│   ├── main.py              # FastAPI entry point + CORS + logging
 │   ├── config.py            # Environment configuration
-│   ├── models/              # Pydantic data models
-│   ├── routers/             # API route handlers
-│   ├── services/            # Business logic
-│   └── tests/               # pytest test suite
+│   ├── models/              # Pydantic models (SF objects, AI results, sync)
+│   ├── routers/             # API route handlers (SF, processing, sync, listings)
+│   ├── services/            # Business logic (data store, AI pipeline, sync)
+│   └── tests/               # 80 pytest tests
 ├── frontend/
 │   └── src/
-│       ├── api/             # API client layer
-│       ├── components/      # Reusable UI components
-│       ├── pages/           # Page-level views
-│       ├── hooks/           # Custom React hooks
-│       └── types/           # TypeScript definitions
-├── docs/                    # Documentation + data files
-└── hu/                      # User stories
+│       ├── api/             # Typed axios API client
+│       ├── components/      # UI components (badges, layout, shared)
+│       ├── pages/           # Dashboard, LeadDetail, Listings, Agents, SyncHistory
+│       ├── hooks/           # useLeads, useProcessing, useSyncHistory
+│       ├── types/           # TypeScript interfaces
+│       └── utils/           # Formatters, constants
+├── docs/                    # Architecture, workflow plan, data files
+└── hu/                      # User stories (HU-001 through HU-007)
 ```
