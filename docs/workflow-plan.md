@@ -18,11 +18,11 @@
 **Duration:** First
 **Deliverables:**
 - [x] Initialize GitHub repository `ai-sales-operations`
-- [ ] Create project directory structure (backend/, frontend/, docs/, hu/)
-- [ ] Initialize backend (FastAPI + requirements.txt)
-- [ ] Initialize frontend (Vite + React + TypeScript)
-- [ ] Copy data files to appropriate locations
-- [ ] Initial commit with project scaffold
+- [x] Create project directory structure (backend/, frontend/, docs/, hu/)
+- [x] Initialize backend (FastAPI + requirements.txt)
+- [x] Initialize frontend (Vite + React + TypeScript)
+- [x] Copy data files to appropriate locations
+- [x] Initial commit with project scaffold
 
 **Exit Criteria:** Project runs with empty shell (backend starts, frontend renders placeholder)
 
@@ -33,14 +33,14 @@
 **HUs:** HU-004, HU-005
 **Dependencies:** Phase 1 complete
 **Deliverables:**
-- [ ] Pydantic models for all Salesforce objects (Lead, Account, Opportunity, User, Task)
-- [ ] In-memory data store loaded from JSON files
-- [ ] GET endpoints for all objects (list + detail)
-- [ ] SOQL-style query endpoint
-- [ ] PATCH endpoints for Lead and Opportunity updates
-- [ ] POST endpoint for Task creation
-- [ ] Sync history logging for all write operations
-- [ ] Salesforce-style response formats (201/204 status codes, SF JSON structure)
+- [x] Pydantic models for all Salesforce objects (Lead, Account, Opportunity, User, Task)
+- [x] In-memory data store loaded from JSON files
+- [x] GET endpoints for all objects (list + detail)
+- [x] SOQL-style query endpoint
+- [x] PATCH endpoints for Lead and Opportunity updates
+- [x] POST endpoint for Task creation
+- [x] Sync history logging for all write operations
+- [x] Salesforce-style response formats (201/204 status codes, SF JSON structure)
 
 **Exit Criteria:** All CRUD operations work via API; sync history records every write
 
