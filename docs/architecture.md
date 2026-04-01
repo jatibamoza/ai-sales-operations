@@ -111,93 +111,82 @@ ai-sales-operations/
 │   │   ├── __init__.py
 │   │   ├── salesforce.py              # Mock SF REST API endpoints
 │   │   ├── processing.py             # AI processing endpoints
-│   │   └── sync.py                    # Sync history endpoints
+│   │   ├── sync.py                    # Sync history endpoints
+│   │   └── listings.py               # Listings API endpoints
 │   │
 │   ├── services/                      # Business logic layer
 │   │   ├── __init__.py
-│   │   ├── data_store.py             # In-memory Salesforce data store
+│   │   ├── data_store.py             # In-memory data store (SF objects + listings + sync)
 │   │   ├── matching.py               # Lead-listing matching (Claude AI)
 │   │   ├── intelligence.py           # Lead intelligence (Claude AI)
 │   │   ├── routing.py                # Agent routing (Claude AI)
-│   │   ├── processing.py            # Orchestrates AI pipeline
-│   │   └── sync.py                    # Salesforce sync operations
+│   │   └── processing.py            # Orchestrates AI pipeline + sync write-back
 │   │
-│   └── tests/                         # Backend tests
+│   └── tests/                         # Backend tests (80 tests)
 │       ├── __init__.py
-│       ├── conftest.py                # Test fixtures
-│       ├── test_salesforce_api.py     # Mock SF API tests
-│       ├── test_matching.py           # Matching logic tests
-│       ├── test_intelligence.py       # Intelligence tests
-│       ├── test_routing.py            # Routing tests
-│       └── test_sync.py              # Sync operation tests
+│       ├── conftest.py                # Test fixtures (AsyncClient)
+│       ├── test_salesforce_api.py     # Mock SF API endpoint tests (22)
+│       ├── test_data_store.py         # Data store unit tests (20)
+│       ├── test_edge_cases.py         # Data quality edge case tests (24)
+│       ├── test_processing.py         # Processing endpoints + model tests (9)
+│       └── test_sync.py              # Sync history tests (5)
 │
 └── frontend/
     ├── package.json
-    ├── vite.config.ts
+    ├── vite.config.ts                 # Vite + Tailwind plugin + API proxy
     ├── tsconfig.json
-    ├── tailwind.config.js
     ├── index.html
     │
     ├── public/
-    │   └── favicon.ico
+    │   ├── favicon.svg
+    │   └── icons.svg
     │
     └── src/
         ├── main.tsx                   # React entry point
         ├── App.tsx                    # Root component + routing
-        ├── index.css                  # Global styles (Tailwind)
+        ├── index.css                  # Global styles (@import "tailwindcss")
         │
         ├── api/                       # API client layer
-        │   ├── client.ts             # Axios/fetch base configuration
-        │   ├── leads.ts              # Lead API calls
+        │   ├── client.ts             # Axios instance (timeout, error interceptor)
+        │   ├── leads.ts              # Lead, Account, Opportunity, User API calls
         │   ├── listings.ts           # Listing API calls
         │   ├── processing.ts         # AI processing API calls
         │   └── sync.ts              # Sync history API calls
         │
         ├── components/                # Reusable UI components
         │   ├── Layout/
-        │   │   ├── Header.tsx
-        │   │   ├── Sidebar.tsx
-        │   │   └── Layout.tsx
-        │   ├── LeadTable/
-        │   │   ├── LeadTable.tsx
-        │   │   ├── LeadRow.tsx
-        │   │   └── LeadFilters.tsx
-        │   ├── LeadDetail/
-        │   │   ├── LeadInfo.tsx
-        │   │   ├── IntelligenceSummary.tsx
-        │   │   ├── MatchedListings.tsx
-        │   │   └── RoutingInfo.tsx
-        │   ├── ListingCard/
-        │   │   └── ListingCard.tsx
-        │   ├── AgentWorkload/
-        │   │   ├── AgentCard.tsx
-        │   │   └── WorkloadChart.tsx
-        │   └── SyncHistory/
-        │       ├── SyncLog.tsx
-        │       └── SyncStatusBadge.tsx
+        │   │   ├── Sidebar.tsx        # Navigation sidebar with lucide icons
+        │   │   └── Layout.tsx         # Main layout (sidebar + content outlet)
+        │   ├── badges/
+        │   │   ├── PriorityBadge.tsx  # Hot/Warm/Cold coloured badges
+        │   │   ├── StatusBadge.tsx    # Status indicator badges
+        │   │   └── FlagBadge.tsx      # Spam/duplicate/returning/urgent flags
+        │   └── shared/
+        │       ├── LoadingSpinner.tsx  # Loading state with spinner
+        │       └── MatchScoreBar.tsx  # Visual 0-100 score bar
         │
         ├── pages/                     # Page-level components
-        │   ├── Dashboard.tsx          # Main overview page
-        │   ├── LeadDetailPage.tsx     # Individual lead view
-        │   ├── ListingsPage.tsx       # Listings browser
-        │   ├── AgentsPage.tsx         # Agent workload view
-        │   └── SyncHistoryPage.tsx    # Sync log view
+        │   ├── Dashboard.tsx          # Lead table, summary cards, filters, Process All
+        │   ├── LeadDetailPage.tsx     # Intelligence, matches, routing, sync history
+        │   ├── ListingsPage.tsx       # Listing grid with area filter
+        │   ├── AgentsPage.tsx         # Agent workload cards with distribution bars
+        │   └── SyncHistoryPage.tsx    # Sync log table with lead filter
         │
         ├── hooks/                     # Custom React hooks
-        │   ├── useLeads.ts
-        │   ├── useProcessing.ts
-        │   └── useSyncHistory.ts
+        │   ├── useLeads.ts           # Fetches all SF data + processing status
+        │   ├── useProcessing.ts      # Process single/all with loading states
+        │   └── useSyncHistory.ts     # Fetches sync history
         │
         ├── types/                     # TypeScript type definitions
-        │   ├── lead.ts
-        │   ├── listing.ts
-        │   ├── agent.ts
-        │   ├── ai-results.ts
-        │   └── sync.ts
+        │   ├── lead.ts               # Lead, Account, Opportunity
+        │   ├── listing.ts            # Listing
+        │   ├── agent.ts              # Agent (User)
+        │   ├── ai-results.ts         # ProcessingResult, Intelligence, Match, Routing
+        │   └── sync.ts              # SyncHistoryEntry, FieldChange
         │
         └── utils/                     # Utility functions
-            ├── formatters.ts
-            └── constants.ts
+            ├── formatters.ts          # Date, currency, contact name formatting
+            └── constants.ts           # Priority/status/flag colour maps
 ```
 
 ## Technology Decisions
