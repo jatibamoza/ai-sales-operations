@@ -136,6 +136,57 @@ Backend (FastAPI)
 
 See [docs/architecture.md](docs/architecture.md) for the full system design.
 
+## Salesforce Integration Path
+
+This system is built as a **mock-first prototype** — the Mock Salesforce REST API mimics real SF patterns so the transition to a live Salesforce org requires minimal code changes.
+
+### What changes for production
+
+| Layer | Mock (current) | Production |
+|-------|---------------|------------|
+| Authentication | None (local) | OAuth 2.0 via Salesforce Connected App |
+| Data source | JSON files in memory | Salesforce REST API (`login.salesforce.com`) |
+| Base URL | `http://localhost:8000/services/data/v59.0/` | `https://{instance}.salesforce.com/services/data/v59.0/` |
+| Write-back | In-memory updates | Real PATCH/POST to Salesforce org |
+| Custom fields | Assumed in schema | Deploy via Metadata API or Change Set |
+
+### Connected App setup
+
+To connect to a real Salesforce org:
+
+1. **Create a Connected App** in Salesforce Setup
+   - Enable OAuth settings
+   - Scopes: `api`, `refresh_token`
+   - Callback URL: your deployment URL
+
+2. **OAuth 2.0 flow** — Replace the mock data store with authenticated SF REST calls:
+   ```
+   POST https://login.salesforce.com/services/oauth2/token
+   grant_type=client_credentials
+   client_id={consumer_key}
+   client_secret={consumer_secret}
+   ```
+
+3. **Swap the data layer** — The `DataStore` singleton can be replaced with a `SalesforceClient` class that makes real HTTP calls. The router layer stays identical since it already follows SF REST patterns.
+
+### Custom fields to deploy
+
+The system uses these custom fields that would need to be created in the Salesforce org:
+
+| Object | Field | Type | Purpose |
+|--------|-------|------|---------|
+| Lead | `Recommended_Listings__c` | Text(255) | Comma-separated listing IDs from AI matching |
+| Lead | `Custom_Notes__c` | Long Text | AI-generated insights and flags |
+| User | `Speciality__c` | Text(100) | Agent industry specialisation |
+| Opportunity | `Loss_Reason__c` | Text(255) | Reason for lost deals |
+
+### Why this architecture works for SF integration
+
+- **URL pattern fidelity** — The mock API uses real Salesforce REST URL patterns (`/services/data/v59.0/sobjects/{Object}/`), so the frontend and AI services don't need to change when pointing to a real org
+- **Response format matching** — List responses use `{totalSize, done, records}` wrapper; creates return `{id, success, errors}`; updates return `204 No Content` — all matching SF conventions
+- **SOQL query support** — The mock query endpoint parses `SELECT ... FROM ... WHERE ...` syntax, same as the real SF Query API
+- **Sync history as audit trail** — In production, this becomes a custom object (`Sync_Log__c`) for compliance and debugging
+
 ## Key Design Decisions
 
 - **Single FastAPI server** serves both the mock Salesforce API and the application API, keeping deployment simple
