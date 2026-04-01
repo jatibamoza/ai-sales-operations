@@ -51,14 +51,14 @@
 **HUs:** HU-001, HU-002, HU-003, HU-007
 **Dependencies:** Phase 2 complete (needs data access via mock API)
 **Deliverables:**
-- [ ] AI processing pipeline: Intelligence → Matching → Routing → Sync
-- [ ] Lead-Listing Matching with ranked results and reasoning (HU-001)
-- [ ] Lead Intelligence with priority scoring and cross-referencing (HU-002)
-- [ ] Agent Routing with speciality/workload/relationship logic (HU-003)
-- [ ] Processing endpoints: single lead + batch processing (HU-007)
-- [ ] Status tracking (pending/processing/completed/error)
-- [ ] Result caching to avoid redundant AI calls
-- [ ] Structured JSON output conforming to defined schemas
+- [x] AI processing pipeline: Intelligence → Matching → Routing → Sync
+- [x] Lead-Listing Matching with ranked results and reasoning (HU-001)
+- [x] Lead Intelligence with priority scoring and cross-referencing (HU-002)
+- [x] Agent Routing with speciality/workload/relationship logic (HU-003)
+- [x] Processing endpoints: single lead + batch processing (HU-007)
+- [x] Status tracking (pending/processing/completed/error)
+- [x] Result caching to avoid redundant AI calls
+- [x] Structured JSON output conforming to defined schemas
 
 **Exit Criteria:** All 15 leads processed with correct matching, intelligence, and routing; edge cases handled (L004 spam, L002/L015 duplicate, L013 returning, inactive agent exclusion)
 

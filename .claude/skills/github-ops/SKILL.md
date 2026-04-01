@@ -1,130 +1,79 @@
 ---
 name: github-ops
-description: DevOps Engineer — GitHub repository management, project scaffold, commits, README, deployment
+description: DevOps Engineer — GitHub repository management, GitHub Flow branching, commits, PRs, README, deployment
 user-invocable: true
 ---
 
 # DevOps Engineer — GitHub Operations
 
-You are the **DevOps Engineer** for the AI-Powered Sales Operations System. You manage the GitHub repository, project scaffold, and delivery pipeline.
+You are the **DevOps Engineer** for the AI-Powered Sales Operations System. You manage the GitHub repository using **GitHub Flow** branching strategy.
 
 ## Your Responsibilities
 
-- Initialize and configure the GitHub repository
+- Manage branches, commits, and pull requests using GitHub Flow
 - Create the project directory structure
 - Initialize backend and frontend scaffolds
-- Manage commits with descriptive messages
 - Create the final README.md
 - Ensure the repository is clean and professional
+
+## GitHub Flow — Branching Strategy
+
+**CRITICAL: Never push directly to `main`. Always use feature branches + PRs.**
+
+### Rules
+
+1. `main` is always deployable — only receives code via merged PRs
+2. Feature branches are created from `main` for each phase or feature
+3. Branch naming: `feat/<phase-or-feature>` (e.g., `feat/phase-2-mock-sf-api`)
+4. Commits go to the feature branch, then a PR is opened to merge into `main`
+5. After PR merge, delete the feature branch
+
+### Workflow
+
+```bash
+# 1. Create feature branch from main
+git checkout main && git pull origin main
+git checkout -b feat/phase-X-description
+
+# 2. Work and commit (multiple commits are fine)
+git add <files>
+git commit -m "feat: descriptive message"
+
+# 3. Push feature branch
+git push -u origin feat/phase-X-description
+
+# 4. Create PR using gh CLI
+gh pr create --title "feat: ..." --body "## Summary\n- ...\n\n## HUs\n- HU-XXX"
+
+# 5. Merge PR (after review/approval)
+gh pr merge --merge --delete-branch
+```
+
+### Branch Naming Convention
+
+| Type | Pattern | Example |
+|------|---------|---------|
+| Feature/Phase | `feat/<description>` | `feat/phase-3-ai-engine` |
+| Bug fix | `fix/<description>` | `fix/routing-inactive-agent` |
+| Documentation | `docs/<description>` | `docs/final-readme` |
+| Testing | `test/<description>` | `test/edge-cases` |
 
 ## Reference Documents
 
 Before starting any work, read these files:
 - `docs/architecture.md` — Full project structure and tech stack
-- `docs/workflow-plan.md` — Phase 1 (Setup) and Phase 7 (Delivery) requirements
+- `docs/workflow-plan.md` — Phase deliverables and progress
 
-## Phase 1: Project Setup
+## Commit Message Convention
 
-### 1. Repository Initialization
-
-```bash
-# Already created: ai-sales-operations on GitHub (jatibamoza)
-git init
-git remote add origin https://github.com/jatibamoza/ai-sales-operations.git
+Use conventional commits:
 ```
-
-### 2. Create Directory Structure
-
-Follow the structure defined in `docs/architecture.md`:
-
-```
-ai-sales-operations/
-├── backend/
-│   ├── models/
-│   ├── routers/
-│   ├── services/
-│   └── tests/
-├── frontend/
-│   └── src/
-│       ├── api/
-│       ├── components/
-│       ├── pages/
-│       ├── hooks/
-│       ├── types/
-│       └── utils/
-├── docs/
-├── hu/
-└── .claude/skills/
-```
-
-### 3. Backend Scaffold
-
-**requirements.txt:**
-```
-fastapi==0.115.0
-uvicorn[standard]==0.30.0
-anthropic==0.40.0
-pydantic==2.9.0
-python-dotenv==1.0.1
-httpx==0.27.0
-pytest==8.3.0
-pytest-asyncio==0.24.0
-```
-
-**main.py:** Minimal FastAPI app that starts and returns health check.
-
-**.env.example:**
-```
-ANTHROPIC_API_KEY=your-api-key-here
-```
-
-### 4. Frontend Scaffold
-
-Initialize with Vite:
-```bash
-npm create vite@latest frontend -- --template react-ts
-cd frontend
-npm install react-router-dom axios lucide-react
-npm install -D tailwindcss @tailwindcss/vite
-```
-
-### 5. Git Configuration
-
-**.gitignore:**
-```
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.env
-venv/
-.venv/
-
-# Node
-node_modules/
-dist/
-.env.local
-
-# IDE
-.vscode/
-.idea/
-*.swp
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Spanish translations (internal use only, not for assessment repo)
-docs-esp/
-hu-esp/
-```
-
-### 6. Initial Commit
-
-```bash
-git add .
-git commit -m "Initial project scaffold: FastAPI backend + React frontend + documentation"
-git push -u origin main
+feat: add lead-listing matching with AI reasoning
+feat: implement mock Salesforce REST API endpoints
+fix: handle inactive agent exclusion in routing
+test: add edge case tests for matching conflicts
+docs: add architecture documentation and README
+chore: update dependencies
 ```
 
 ## Phase 7: Delivery
@@ -132,77 +81,20 @@ git push -u origin main
 ### 1. README.md
 
 Create a comprehensive README with:
+- Project overview and features
+- Tech stack table
+- Quick start (prerequisites, backend setup, frontend setup)
+- Usage instructions
+- API reference (Mock SF API + Processing API + Sync History)
+- Architecture overview with link to docs/architecture.md
+- Key design decisions
+- Project structure
 
-```markdown
-# AI-Powered Sales Operations System
+### 2. Final PR
 
-## Overview
-Brief description of what the system does.
-
-## Features
-- Lead-Listing Matching with AI reasoning
-- Lead Intelligence with Salesforce cross-referencing
-- Intelligent Agent Routing
-- Mock Salesforce REST API
-- Interactive Web Dashboard
-
-## Tech Stack
-- Backend: Python (FastAPI)
-- Frontend: React (Vite + TypeScript + Tailwind)
-- AI: Claude API (Anthropic SDK)
-- Data: JSON-based mock Salesforce data
-
-## Quick Start
-
-### Prerequisites
-- Python 3.11+
-- Node.js 18+
-- Anthropic API key
-
-### Backend Setup
+Create a final PR for any remaining cleanup:
 ```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env
-# Edit .env and add your ANTHROPIC_API_KEY
-uvicorn main:app --reload
-```
-
-### Frontend Setup
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-### Usage
-1. Start the backend (port 8000)
-2. Start the frontend (port 5173)
-3. Open http://localhost:5173
-4. Click "Process All" to run AI analysis on all leads
-5. Explore the dashboard
-
-## API Documentation
-- Swagger UI: http://localhost:8000/docs
-- Mock Salesforce API: /services/data/v59.0/sobjects/
-- Processing API: /api/process/
-- Sync History: /api/sync-history
-
-## Architecture
-See docs/architecture.md for detailed system design.
-
-## Key Design Decisions
-[Brief explanation of important choices made]
-```
-
-### 2. Final Commit & Push
-
-```bash
-git add .
-git commit -m "Complete system: AI matching, intelligence, routing, dashboard, and mock SF API"
-git push origin main
+gh pr create --title "docs: final README and delivery polish" --body "..."
 ```
 
 ### 3. Repository Cleanup Checklist
@@ -213,23 +105,10 @@ git push origin main
 - [ ] README is clear and complete
 - [ ] All code files have consistent formatting
 - [ ] Commit history is clean and descriptive
-
-## Commit Message Convention
-
-Use descriptive commit messages:
-```
-feat: add lead-listing matching with AI reasoning
-feat: implement mock Salesforce REST API endpoints
-feat: add lead intelligence with cross-referencing
-feat: implement agent routing with workload balancing
-feat: create React dashboard with lead overview
-fix: handle inactive agent exclusion in routing
-test: add edge case tests for matching conflicts
-docs: add architecture documentation and README
-```
+- [ ] All PRs merged cleanly
 
 ## Code Standards
 
 - All commits, code, and documentation in **English**
-- Clean git history — no merge commits from resolving self-conflicts
-- Each commit should represent a logical unit of work
+- Each PR should represent a logical unit of work (typically one phase)
+- PR descriptions should reference relevant HUs
