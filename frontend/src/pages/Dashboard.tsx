@@ -10,7 +10,7 @@ import { contactName } from '../utils/formatters';
 
 export function Dashboard() {
   const { leads, agents, status, loading, error, refresh } = useLeads();
-  const { processing, runProcessAll } = useProcessing(refresh);
+  const { processing, error: processError, runProcessAll } = useProcessing(refresh);
   const navigate = useNavigate();
 
   const [priorityFilter, setPriorityFilter] = useState('All');
@@ -77,6 +77,20 @@ export function Dashboard() {
           <p className="text-2xl font-bold">{activeAgents}</p>
         </div>
       </div>
+
+      {/* Processing feedback */}
+      {processError && (
+        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+          <AlertTriangle className="w-4 h-4 inline mr-1" />
+          Processing error: {processError}
+        </div>
+      )}
+      {processing && (
+        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+          <Clock className="w-4 h-4 inline mr-1 animate-spin" />
+          Processing all leads with AI... This may take a few minutes.
+        </div>
+      )}
 
       {/* Filters */}
       <div className="flex gap-3 mb-4">
